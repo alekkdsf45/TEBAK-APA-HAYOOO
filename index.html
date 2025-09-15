@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday - Pink Theme</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg, #ff9a9e, #fecfef, #ffcccc);
+      color: #fff;
+      overflow: hidden;
+      min-height: 100vh;
+    }
+
+    .slide {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      padding: 20px; pointer-events: none;
+      box-sizing: border-box;
+    }
+    .slide.active { opacity:1; pointer-events:auto; }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    p { font-size: 1.3rem; margin-bottom: 20px; }
+
+    .btn {
+      background: #ff69b4; color: #fff;
+      border: none; padding: 15px 30px;
+      font-size: 18px; border-radius: 25px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .btn:hover {
+      background: #ff1493;
+      transform: scale(1.05);
+    }
+
+    /* Tombol Back */
+    .back-btn {
+      position: absolute;
+      top: 15px; left: 15px;
+      background: rgba(255,255,255,0.8);
+      color: #ff1493;
+      border: none;
+      border-radius: 50%;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+    .back-btn:hover {
+      background: #fff;
+    }
+
+    /* Carousel foto di slide 2 */
+    .carousel {
+      position: relative;
+      width: 90%; max-width: 200px;
+      height: 200px;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+      margin-bottom: 15px;
+    }
+    .carousel img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 200px; height: 200px;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .carousel img.active {
+      opacity: 1;
+    }
+
+    /* Dot indikator */
+    .dots {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      margin: 0 5px;
+      transition: background 0.3s;
+    }
+    .dot.active {
+      background: #ff1493;
+    }
+
+    /* Balon */
+    .balloon {
+      position: absolute;
+      bottom: -100px;
+      width: 40px; height: 60px;
+      border-radius: 50% 50% 50% 50%;
+      background: red;
+      opacity: 0.8;
+      animation: rise 6s linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0); opacity: 0.8; }
+      100% { transform: translateY(-120vh); opacity: 0; }
+    }
+
+    /* Amplop klasik */
+    .envelope {
+      position: relative;
+      width: 260px; height: 180px;
+      background: #fdf5e6;
+      border: 4px solid transparent;
+      border-image: repeating-linear-gradient(
+        45deg,
+        red 0 10px,
+        transparent 10px 20px,
+        blue 20px 30px,
+        transparent 30px 40px
+      ) 8;
+      border-radius: 6px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+      cursor: pointer;
+      overflow: hidden;
+      transform-origin: center;
+      animation: shake 0.3s ease-in-out;
+    }
+    .flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 0; height: 0;
+      border-left: 130px solid transparent;
+      border-right: 130px solid transparent;
+      border-bottom: 90px solid #f5deb3;
+      transform-origin: top;
+      transition: transform 0.8s ease;
+      z-index: 2;
+    }
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+    }
+    .stamp {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 40px; height: 40px;
+      background: #ffcccc;
+      border: 2px dashed #900;
+      border-radius: 6px;
+      font-size: 20px;
+      display:flex;align-items:center;justify-content:center;
+    }
+
+    /* Modal surat */
+    .letter-modal {
+      display: none;
+      position: fixed; top:0; left:0;
+      width:100%; height:100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+      justify-content: center; align-items: center;
+      z-index: 999;
+    }
+    .letter-modal.active { display:flex; }
+
+    .letter-content {
+      background:#fdf5e6; /* krem */
+      color:#333;
+      max-width: 600px;
+      width:90%;
+      padding:20px;
+      border-radius:6px;
+      box-shadow:0 6px 12px rgba(0,0,0,0.5);
+      text-align:left;
+      animation: fadeIn 0.5s ease;
+      overflow-y: auto;
+      max-height: 80%;
+      position: relative;
+
+      /* Border merah biru seperti kop surat */
+      border: 6px solid transparent;
+      border-image: repeating-linear-gradient(
+        45deg,
+        red 0 10px,
+        transparent 10px 20px,
+        blue 20px 30px,
+        transparent 30px 40px
+      ) 8;
+    }
+    .letter-content h2 {
+      text-align:center; 
+      margin-bottom:15px;
+      font-family: 'Georgia', serif;
+    }
+    .close-btn {
+      position:absolute;
+      top:15px; right:20px;
+      font-size:28px; cursor:pointer;
+      color:#333;
+    }
+
+     /* Tambahan animasi fade */
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    padding: 20px;
+    box-sizing: border-box;
+    transition: opacity 1s ease, transform 1s ease;
+    transform: scale(0.98);
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+    @keyframes fadeIn {
+      from{opacity:0; transform:scale(0.9);}
+      to{opacity:1; transform:scale(1);}
+    }
+
+    /* Getar sebelum buka */
+    @keyframes shake {
+      0% { transform: translate(0,0) rotate(0deg); }
+      25% { transform: translate(-2px,2px) rotate(-2deg); }
+      50% { transform: translate(2px,-2px) rotate(2deg); }
+      75% { transform: translate(-2px,1px) rotate(-1deg); }
+      100% { transform: translate(0,0) rotate(0deg); }
+    }
+
+    /* Responsif */
+    @media (max-width:768px){
+      h1{font-size:2rem;} p{font-size:1rem;}
+      .btn{padding:12px 24px;font-size:16px;}
+      .carousel{height:200px;}
+    }
+    @media (max-width:480px){
+      h1{font-size:1.5rem;} p{font-size:0.9rem;}
+      .btn{padding:10px 20px;font-size:14px;}
+      .carousel{height:180px;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Musik otomatis -->
+ <audio id="bg-music" loop>
+  <source src="Colde(콜드) - Star (이번 생도 잘 부탁해 OST) See You in My 19th Life OST Part 2 [b0EPtQFW6y8].mp3" type="audio/mp3">
+</audio>
+
+  <!-- Slide 1 -->
+  <div id="slide1" class="slide active">
+    <h1>Haii Shintaaa!</h1>
+    <p>Hari ini udah 17 September nihh. Tebak siapa yang ulang tahun???</p>
+    <button class="btn" onclick="nextSlide(1)">Next</button>
+  </div>
+
+  <!-- Slide 2 -->
+  <div id="slide2" class="slide">
+    <button class="back-btn" onclick="prevSlide(2)">&#8592;</button>
+    <h1>Eakkk betull kamu!!</h1>
+    <div class="carousel">
+      <img src="foto/1.jpg" class="active" alt="Foto 1" />
+      <img src="foto/2.jpg" alt="Foto 2" />
+      <img src="foto/3.jpg" alt="Foto 3" />
+    </div>
+    <div class="dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+    <p>Happy Birthday Shintaa! Semoga harimu jadi hariku jugaa.</p>
+    <button class="btn" onclick="nextSlide(2)">Next</button>
+  </div>
+
+  <!-- Slide 3 -->
+  <div id="slide3" class="slide">
+    <button class="back-btn" onclick="prevSlide(3)">&#8592;</button>
+    <h1>Surat Ucapan untuk Kamu</h1>
+    <div class="envelope" id="envelope" onclick="openEnvelope()">
+      <div class="flap"></div>
+      <div class="envelope-body"></div>
+      <div class="stamp">✉️</div>
+    </div>
+    <p style="margin-top:15px;">Klik amplop nya yaa!! 🎁</p>
+  </div>
+
+  <!-- Modal Surat Fullscreen -->
+  <div id="letter-modal" class="letter-modal">
+    <div class="letter-content">
+      <span class="close-btn" onclick="closeLetter()">&times;</span>
+      <h2>📜 Surat Ucapan</h2>
+      <p>
+        Dear Shintaa,<br><br>Selamat Ulang Tahun! 🎉✨
+
+Di hari spesial ini aku mau ngucapin hepi besdeyy buat kamu. Ndaa tau surat ini nyampenya kapan, soalnya mungkin aku bakal sibuk, tapi semoga itu nda ngurangin makna dari ucapan ini yaa.
+
+Aku doain semoga apa pun keinginanmu di usia 18 tahun ini bisa terwujud. Gilakkkkh udaa 18 aja yaa—tua juga ternyata wkwk 🤭. Semoga ulang tahun kali ini jadi batu loncatan buat kamu supaya bisa jadi pribadi yang lebih baik lagi.
+
+Oia, aku juga berharap semoga kita masih bisa bareng terus yaa. Tapi kalau pun nanti nggak bareng, jangan pernah lupain aku, okei? rorrr🥺
+
+Kayaknya segini dulu deh dari aku. Maaf kalau selama kenal sama aku ada banyak salah kata atau perbuatan, baik sengaja maupun yang sengaja bangett wkwkw candaa😅 maksut nyaa sengaja maupun nda sengaja.
+
+Yang jelas, I always love you from the first sight until now… dan rencananya sih sampe selamanya yaa.Sekali lagii hepii besdeyy shintaa💕
+         <br><br>
+        Salam hangat,
+Alex – fans berat banget 😘 rorr
+      </p>
+    </div>
+  </div>
+
+  <script>
+  let currentSlide = 1;
+  let carouselIndex = 0;
+  let carouselInterval;
+  let balloonsInterval;
+
+  function nextSlide(from) {
+    const current = document.getElementById(`slide${from}`);
+    const next = document.getElementById(`slide${from + 1}`);
+
+    current.classList.remove("active");
+    next.classList.add("active");
+
+    currentSlide++;
+
+    // --- Musik kontrol ---
+    const music = document.getElementById("bg-music");
+    if (currentSlide >= 2) {
+      if (music.paused) {
+        music.play().catch(err => console.log("Autoplay diblokir browser:", err));
+      }
+    } else {
+      music.pause();
+      music.currentTime = 0;
+    }
+
+    if (from === 1) {
+      startCarousel();
+      startBalloons();
+    }
+    if (from === 2) {
+      stopCarousel();
+      stopBalloons();
+    }
+  }
+
+  function prevSlide(from) {
+    const current = document.getElementById(`slide${from}`);
+    const prev = document.getElementById(`slide${from - 1}`);
+
+    current.classList.remove("active");
+    prev.classList.add("active");
+
+    currentSlide--;
+
+    // --- Musik kontrol ---
+    const music = document.getElementById("bg-music");
+    if (currentSlide >= 2) {
+      if (music.paused) {
+        music.play().catch(err => console.log("Autoplay diblokir browser:", err));
+      }
+    } else {
+      music.pause();
+      music.currentTime = 0;
+    }
+
+    if (from === 2) {
+      stopCarousel();
+      stopBalloons();
+    }
+    if (from === 3) {
+      startCarousel();
+      startBalloons();
+    }
+  }
+
+  // Carousel otomatis
+  function startCarousel() {
+    const images = document.querySelectorAll("#slide2 .carousel img");
+    const dots = document.querySelectorAll("#slide2 .dot");
+    carouselIndex = 0;
+    carouselInterval = setInterval(() => {
+      images[carouselIndex].classList.remove("active");
+      dots[carouselIndex].classList.remove("active");
+      carouselIndex = (carouselIndex + 1) % images.length;
+      images[carouselIndex].classList.add("active");
+      dots[carouselIndex].classList.add("active");
+    }, 3000);
+  }
+  function stopCarousel() {
+    clearInterval(carouselInterval);
+  }
+
+  // Balon naik
+  function startBalloons() {
+    balloonsInterval = setInterval(() => {
+      const balloon = document.createElement("div");
+      balloon.classList.add("balloon");
+      balloon.style.left = Math.random() * 90 + "vw";
+      balloon.style.background = getRandomColor();
+      document.getElementById("slide2").appendChild(balloon);
+      setTimeout(() => balloon.remove(), 6000);
+    }, 800);
+  }
+  function stopBalloons() {
+    clearInterval(balloonsInterval);
+  }
+  function getRandomColor() {
+    const colors = ["#ff4d6d", "#ffb347", "#87ceeb", "#77dd77", "#f49ac2"];
+    return colors[Math.floor(Math.random() * colors.length)];
+  }
+
+  // Amplop → surat modal
+  function openEnvelope(){
+    const envelope = document.getElementById("envelope");
+    const modal = document.getElementById("letter-modal");
+    envelope.classList.add("open");
+    setTimeout(()=>{ modal.classList.add("active"); }, 900);
+  }
+  function closeLetter(){
+    document.getElementById("letter-modal").classList.remove("active");
+    document.getElementById("envelope").classList.remove("open");
+  }
+</script>
+
+<!-- Tambahkan audio di bawah sebelum </body> -->
+<audio id="bg-music" loop>
+  <source src="musik.mp3" type="audio/mp3">
+</audio>
+</body>
+</html>
